@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   release:
-    uses: ./.github/workflows/jre-release-reusable.yaml
+    uses: ./.github/workflows/java-release-reusable.yaml
     with:
       image-name: jre21
       context: ./jre/21

@@ -1,13 +1,14 @@
 name: CI for the Temurin based JRE 25 image
 
 # Run only when the pull request changes the files related to this image. The files shared by all
-# the JRE images are also listed so that a change to them is checked with every image.
+# the JRE images and the JDK images are also listed so that a change to them is checked with every
+# image.
 on:
   pull_request:
     paths:
       - jre/25/**
-      - ci/get_jre_version.sh
-      - .github/workflows/jre-ci-reusable.yaml
+      - ci/get_java_version.sh
+      - .github/workflows/java-ci-reusable.yaml
       - .github/workflows/jre25-ci.yaml
 
 permissions:
@@ -20,6 +21,6 @@ concurrency:
 
 jobs:
   build:
-    uses: ./.github/workflows/jre-ci-reusable.yaml
+    uses: ./.github/workflows/java-ci-reusable.yaml
     with:
       context: ./jre/25
