@@ -1,6 +1,6 @@
 # You can see sha256 hash in the following page:
 # - https://hub.docker.com/_/eclipse-temurin/tags
-FROM eclipse-temurin:21.0.13.1_2-jre-resolute@sha256:66d7642a6a5076880f94e78269798bd2c8b2d564158ee5ad79f93a05a96687ba
+FROM eclipse-temurin:21.0.13.1_2-jre-resolute@sha256:894c3a4a5504a844f6b51d2c6c4b15cff27b5a87641cb8d2d89c810a82782be2
 
 RUN export DEBIAN_FRONTEND=noninteractive \
  && apt-get update \
