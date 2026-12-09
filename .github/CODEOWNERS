@@ -1,9 +1,9 @@
 # GitHub requests a review from the code owners when a pull request changes the files below.
 #
-# This file is used to set the reviewer of the pull requests that update the JRE images, because
-# the `reviewers` option of `.github/dependabot.yml` was removed. It applies to all the pull
-# requests that change these files, not only the ones of Dependabot. For example, it also applies
-# to the pull requests of the `update-ubi-packages` workflow.
+# This file is used to set the reviewer of the pull requests that update the JRE images and the JDK
+# images, because the `reviewers` option of `.github/dependabot.yml` was removed. It applies to all
+# the pull requests that change these files, not only the ones of Dependabot. For example, it also
+# applies to the pull requests of the `update-ubi-packages` workflow.
 
 # JRE images (the base images are updated by Dependabot, and the pinned RPM packages are updated
 # by the `update-ubi-packages` workflow).
@@ -11,6 +11,10 @@
 /jre/25/ @scalar-labs/infra
 /jre-ubi/21/ @scalar-labs/infra
 /jre-ubi/25/ @scalar-labs/infra
+
+# JDK images (the base images are updated by Dependabot).
+/jdk/21/ @scalar-labs/infra
+/jdk/25/ @scalar-labs/infra
 
 # Workflows (the actions are updated by Dependabot).
 /.github/workflows/ @scalar-labs/infra

@@ -1,10 +1,10 @@
-name: Build and push a JRE base image
+name: Build and push a Java (JRE or JDK) base image
 
 on:
   workflow_call:
     inputs:
       image-name:
-        description: "Image name without the registry and the owner (e.g., jre21 or jre21-ubi)"
+        description: "Image name without the registry and the owner (e.g., jre21, jre21-ubi, or jdk25)"
         required: true
         type: string
       context:
@@ -49,9 +49,10 @@ jobs:
             exit 1
           fi
 
-      # The image tag is `<JRE version>.<build time>`, for example `21.0.13_9.202611120130`.
-      # - The JRE version comes from the Dockerfile (see ci/get_jre_version.sh). The CI
-      #   (jre-ci-reusable.yaml and jre-ci.yaml) runs the same script in pull requests.
+      # The image tag is `<Java version>.<build time>`, for example `21.0.13_9.202611120130`.
+      # - The Java version (the version of the JRE or the JDK) comes from the Dockerfile (see
+      #   ci/get_java_version.sh). The CI (java-ci-reusable.yaml and java-ci.yaml) runs the same
+      #   script in pull requests.
       # - The build time is `YYYYMMDDhhmm` in UTC. It includes the time so that multiple releases on
       #   the same day do not overwrite the tag. Keep it a fixed-width number because Dependabot
       #   compares it as a number.
@@ -60,12 +61,12 @@ jobs:
       - name: Decide the image version
         id: version
         run: |
-          jre_version=$(bash ci/get_jre_version.sh "${CONTEXT}")
+          java_version=$(bash ci/get_java_version.sh "${CONTEXT}")
           build_time=$(date -u +%Y%m%d%H%M)
           {
-            echo "jre-version=${jre_version}"
+            echo "java-version=${java_version}"
             echo "build-time=${build_time}"
-            echo "tag=${jre_version}.${build_time}"
+            echo "tag=${java_version}.${build_time}"
           } >> "${GITHUB_OUTPUT}"
 
       - name: Set up QEMU
@@ -98,7 +99,7 @@ jobs:
           tags: ${{ env.IMAGE }}:${{ steps.version.outputs.tag }}
           build-args: |
             IMAGE_NAME=${{ env.IMAGE_NAME }}
-            IMAGE_VERSION=${{ steps.version.outputs.jre-version }}
+            IMAGE_VERSION=${{ steps.version.outputs.java-version }}
             IMAGE_RELEASE=${{ steps.version.outputs.build-time }}
           platforms: linux/amd64,linux/arm64/v8
 
