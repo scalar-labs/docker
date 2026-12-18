@@ -1,0 +1,26 @@
+name: CI for the Temurin based JDK 21 image
+
+# Run only when the pull request changes the files related to this image. The files shared by all
+# the JRE images and the JDK images are also listed so that a change to them is checked with every
+# image.
+on:
+  pull_request:
+    paths:
+      - jdk/21/**
+      - ci/get_java_version.sh
+      - .github/workflows/java-ci-reusable.yaml
+      - .github/workflows/jdk21-ci.yaml
+
+permissions:
+  contents: read
+
+# Cancel the old run of the same pull request.
+concurrency:
+  group: jdk21-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/java-ci-reusable.yaml
+    with:
+      context: ./jdk/21

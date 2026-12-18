@@ -1,4 +1,4 @@
-name: Vulnerability Check JRE images
+name: Vulnerability Check Java images
 
 on:
   schedule:
@@ -16,13 +16,15 @@ jobs:
     with:
       target-ref: "main"
       # The reusable workflow scans each image in a separate job and posts a Slack message with
-      # the name of the image, so one workflow can check all the JRE images.
+      # the name of the image, so one workflow can check all the JRE images and the JDK images.
       images: |
         [
           ["Temurin based JRE 21", "jre21"],
           ["Temurin based JRE 25", "jre25"],
           ["UBI based JRE 21", "jre21-ubi"],
-          ["UBI based JRE 25", "jre25-ubi"]
+          ["UBI based JRE 25", "jre25-ubi"],
+          ["Temurin based JDK 21", "jdk21"],
+          ["Temurin based JDK 25", "jdk25"]
         ]
       # The reusable workflow scans `ghcr.io/scalar-labs/<image base name>:<version>`.
       # Since this repository has no project version, use a temporary tag only for
@@ -41,6 +43,8 @@ jobs:
         docker build ./jre/25 -t ghcr.io/scalar-labs/jre25:vuln-check
         docker build ./jre-ubi/21 -t ghcr.io/scalar-labs/jre21-ubi:vuln-check
         docker build ./jre-ubi/25 -t ghcr.io/scalar-labs/jre25-ubi:vuln-check
+        docker build ./jdk/21 -t ghcr.io/scalar-labs/jdk21:vuln-check
+        docker build ./jdk/25 -t ghcr.io/scalar-labs/jdk25:vuln-check
     # `GPR_USERNAME` and `GPR_PASSWORD` are not passed. The reusable workflow only exposes them as
     # environment variables for Gradle builds, and the builds here use only public base images.
     secrets:

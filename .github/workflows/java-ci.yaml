@@ -1,10 +1,10 @@
-name: CI for the JRE images
-# Comments the images (`<image>:<tag>`) that the release workflows will push when the pull request
-# is merged. This workflow never pushes the images, so it needs no secrets.
+name: CI for the Java images
+# Comments the images (`<image>:<tag>`) of the JRE and the JDK that the release workflows will push
+# when the pull request is merged. This workflow never pushes the images, so it needs no secrets.
 #
-# This workflow does not build the images. The workflow of each image (jre<version>-ci.yaml and
-# jre<version>-ubi-ci.yaml, which call jre-ci-reusable.yaml) builds it, and runs only when the
-# pull request changes the files related to that image.
+# This workflow does not build the images. The workflow of each image (jre<version>-ci.yaml,
+# jre<version>-ubi-ci.yaml, and jdk<version>-ci.yaml, which call java-ci-reusable.yaml) builds it,
+# and runs only when the pull request changes the files related to that image.
 
 on:
   pull_request:
@@ -13,15 +13,17 @@ on:
       - jre/25/**
       - jre-ubi/21/**
       - jre-ubi/25/**
-      - ci/get_jre_version.sh
-      - .github/workflows/jre-ci.yaml
+      - jdk/21/**
+      - jdk/25/**
+      - ci/get_java_version.sh
+      - .github/workflows/java-ci.yaml
 
 permissions:
   contents: read
 
 # Cancel the old run of the same pull request.
 concurrency:
-  group: jre-ci-${{ github.ref }}
+  group: java-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +41,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       # Put this marker in the comment to find and update it in the following runs.
-      MARKER: "<!-- jre-ci-images-to-be-released -->"
+      MARKER: "<!-- java-ci-images-to-be-released -->"
 
     steps:
       - name: Check out codes
@@ -49,12 +51,15 @@ jobs:
         id: body
         run: |
           # `<directory> <image name>`. The image names must be the same as the ones that the
-          # release workflows (jre*-release.yaml) pass to jre-release-reusable.yaml.
+          # release workflows (jre*-release.yaml and jdk*-release.yaml) pass to
+          # java-release-reusable.yaml.
           images="
           jre/21 jre21
           jre/25 jre25
           jre-ubi/21 jre21-ubi
           jre-ubi/25 jre25-ubi
+          jdk/21 jdk21
+          jdk/25 jdk25
           "
 
           changed_files=$(gh pr diff "${PR_NUMBER}" --name-only)
@@ -72,10 +77,10 @@ jobs:
             while read -r directory image_name; do
               [[ -z "${directory}" ]] && continue
 
-              if jre_version=$(bash ci/get_jre_version.sh "${directory}"); then
-                image="\`ghcr.io/scalar-labs/${image_name}:${jre_version}.<YYYYMMDDhhmm>\`"
+              if java_version=$(bash ci/get_java_version.sh "${directory}"); then
+                image="\`ghcr.io/scalar-labs/${image_name}:${java_version}.<YYYYMMDDhhmm>\`"
               else
-                image="Failed to get the JRE version. See the log of this workflow."
+                image="Failed to get the Java version. See the log of this workflow."
                 failed=true
               fi
 
@@ -106,6 +111,6 @@ jobs:
               -F "body=@${RUNNER_TEMP}/comment.md" --silent
           fi
 
-      - name: Fail if the JRE version cannot be taken from a Dockerfile
+      - name: Fail if the Java version cannot be taken from a Dockerfile
         if: steps.body.outputs.failed == 'true'
         run: exit 1

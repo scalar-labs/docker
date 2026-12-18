@@ -1,0 +1,21 @@
+name: Build and push the Temurin based JDK 25 image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - jdk/25/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/java-release-reusable.yaml
+    with:
+      image-name: jdk25
+      context: ./jdk/25
+    secrets:
+      CR_PAT: ${{ secrets.CR_PAT }}

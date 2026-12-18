@@ -1,0 +1,21 @@
+name: Build and push the Temurin based JDK 21 image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - jdk/21/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/java-release-reusable.yaml
+    with:
+      image-name: jdk21
+      context: ./jdk/21
+    secrets:
+      CR_PAT: ${{ secrets.CR_PAT }}

@@ -1,10 +1,12 @@
 version: 2
 
 updates:
-  # Base images of the JRE images.
+  # Base images of the JRE images and the JDK images.
   # Merging a pull request into the main branch releases a new image by the release workflows.
   - package-ecosystem: "docker"
     directories:
+      - "/jdk/21"
+      - "/jdk/25"
       - "/jre/21"
       - "/jre/25"
       - "/jre-ubi/21"
@@ -14,6 +16,11 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tokyo"
+    # The six directories can need six pull requests at the same time, which is more than the
+    # default limit (5). The documents of Dependabot do not say whether the limit is counted for
+    # each directory or for all the directories of this entry, so set a value that is enough in
+    # both cases.
+    open-pull-requests-limit: 10
     ignore:
       # Each directory is for one Java major version, so do not update the major version.
       # Do not apply this rule to other images. For example, the tags of the UBI image are
