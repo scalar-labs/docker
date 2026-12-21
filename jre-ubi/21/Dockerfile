@@ -3,7 +3,7 @@
 FROM registry.access.redhat.com/ubi10/ubi-minimal:1796911441@sha256:029db6a61c7389158b92b24fd06664a8e3915bdf347bfcaf5603da12aad503e0
 
 RUN microdnf update -y \
- && microdnf install java-21-openjdk-headless-1:21.0.13.1.2-1.2.el10 shadow-utils-4.15.0-13.el10 --setopt=install_weak_deps=0 --nodocs -y \
+ && microdnf install java-21-openjdk-headless-1:21.0.13.1.2-1.2.el10 shadow-utils-4.15.0-13.el10_3.1 --setopt=install_weak_deps=0 --nodocs -y \
  && microdnf clean all \
  && rm -rf /var/cache/yum
 
